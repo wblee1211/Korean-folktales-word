@@ -451,8 +451,33 @@ const WORDS = [
  ["punishment","something bad given to someone for doing wrong","벌",10],
  ["vanish","to disappear suddenly","갑자기 사라지다",10],
  ["regret","a feeling of sadness about doing something wrong","후회",10],
+ // Unit 11 — 혹부리 영감 (The Old Man with a Lump, 예문: 책 본문)
+ ["lump","a hard, round thing on the body","혹",11,"Once upon a time, there lived an old man with a big lump under his chin."],
+ ["chin","the part of the face below the mouth","턱",11,"Once upon a time, there lived an old man with a big lump under his chin."],
+ ["hum","to sing with one's mouth closed","흥얼거리다",11,"When he went to the mountains to cut wood, he often hummed songs to himself."],
+ ["catch one's breath","to rest and breathe normally again after moving hard","숨을 고르다",11,"The old man sat on a rock to catch his breath."],
+ ["crash","to make a very loud, sudden noise like thunder","우르릉 쾅 울리다",11,"Thunder crashed and heavy rain began to pour down."],
+ ["pour","to rain very hard, or to flow out quickly","(비가) 쏟아지다",11,"Thunder crashed and heavy rain began to pour down."],
+ ["empty","having nothing inside","텅 빈",11,"The old man looked around and found an old, empty house."],
+ ["goblin","an ugly creature that causes trouble in stories","도깨비",11,"At that moment, some goblins walking through the forest heard the song."],
+ ["strange","different from what is usual or normal","이상한, 낯선",11,"A blue goblin, a red goblin, a goblin with just one eye—strange-looking goblins filled the room."],
+ ["curious","wanting to know more about something","호기심 많은",11,"They looked at the old man with curious eyes."],
+ ["tremble","to shake because someone is scared, cold, or sick","(몸을) 떨다",11,"The old man trembled with fear."],
+ ["pouch","a small bag or pocket","주머니",11,"This lump under my chin is my singing pouch. All my songs come from this lump!"],
+ ["excitedly","in a very happy way","신나서, 흥분해서",11,"The goblins looked at each other and said excitedly, “Then give us your lump!”"],
+ ["gladly","in a happy and willing way","기꺼이",11,"The old man nodded gladly. “Sure, take it.”"],
+ ["club","a thick, heavy stick used as a weapon","방망이, 몽둥이",11,"The goblins happily pulled out their magic club."],
+ ["tap","to hit something lightly","톡톡 두드리다",11,"One goblin tapped the lump with the club, and the lump disappeared right away!"],
+ ["spread","to reach more and more people or places","퍼지다",11,"News of this strange event soon spread among the villagers."],
+ ["jealous","feeling unhappy because someone wants something that someone else has","질투하는, 샘내는",11,"He heard that his neighbor had become rich, so he became very jealous."],
+ ["tune","the musical sound of a song","곡조, 가락",11,"The greedy old man began singing, but his voice was out of tune and terrible."],
+ ["terrible","very bad or unpleasant","끔찍한",11,"The greedy old man began singing, but his voice was out of tune and terrible."],
+ ["awful","very bad or terrible","아주 나쁜, 끔찍한",11,"Yikes, what is that awful sound? Let's go see who is singing."],
+ ["greet","to say hello or welcome someone","인사하다, 맞이하다",11,"The greedy old man smiled and greeted the goblins. “Welcome, goblins!”"],
+ ["sly","trying to fool others in a bad way","교활한",11,"You fooled us once, but you won't fool us again! You sly old man!"],
+ ["useless","not helpful or good for anything","쓸모없는",11,"The goblin swung his club and shouted, “Take this useless lump back!”"],
 ];
-const UNITS = {1:"청개구리 이야기", 2:"빨간 부채 파란 부채", 3:"손톱 먹은 쥐", 4:"반쪽이", 5:"개와 고양이", 6:"요술 맷돌", 7:"토끼의 간", 8:"팥죽 할멈과 호랑이", 9:"단군신화", 10:"금도끼 은도끼"};
+const UNITS = {1:"청개구리 이야기", 2:"빨간 부채 파란 부채", 3:"손톱 먹은 쥐", 4:"반쪽이", 5:"개와 고양이", 6:"요술 맷돌", 7:"토끼의 간", 8:"팥죽 할멈과 호랑이", 9:"단군신화", 10:"금도끼 은도끼", 11:"혹부리 영감"};
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -520,7 +545,7 @@ function startDeck(cards){
 }
 
 /* ---------- 빈칸 채우기 게임 ---------- */
-const IRREG = { spring:["sprang","sprung"], bite:["bit"], steal:["stole"], leap:["leapt"], examine:["examining"] };  // 예문 속 불규칙 변화형
+const IRREG = { spring:["sprang","sprung"], bite:["bit"], steal:["stole"], leap:["leapt"], examine:["examining"], "catch one's breath":["catch his breath"] };  // 예문 속 불규칙 변화형
 let gWrong = false;
 function wordForm(en, ex){
   const stems = [en, ...(IRREG[en]||[])];
