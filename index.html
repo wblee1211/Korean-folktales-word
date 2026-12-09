@@ -702,22 +702,32 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
 };
 
-let selUnit = 0;           // 0 = 전체
+let selUnits = new Set();  // 비어 있으면 전체
 let mode = "en";
 let deck = [], idx = 0, misses = [], flipped = false;
 
 /* ---------- home ---------- */
 function buildChips(){
   const wrap = $("unitChips");
+  const paint = ()=>{ [...wrap.children].forEach(c=>{
+    const v = Number(c.dataset.val);
+    c.setAttribute("aria-pressed", String(v===0 ? selUnits.size===0 : selUnits.has(v)));
+  }); };
   const mk = (label, val)=>{
     const b = document.createElement("button");
-    b.className = "chip"; b.textContent = label;
-    b.setAttribute("aria-pressed", String(val===selUnit));
-    b.onclick = ()=>{ selUnit = val; [...wrap.children].forEach(c=>c.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); };
+    b.className = "chip"; b.textContent = label; b.dataset.val = val;
+    b.onclick = ()=>{
+      if(val===0) selUnits.clear();                       // 전체
+      else if(selUnits.has(val)) selUnits.delete(val);    // 다시 누르면 해제
+      else selUnits.add(val);                             // 여러 세트 동시 선택
+      if(selUnits.size===Object.keys(UNITS).length) selUnits.clear();
+      paint();
+    };
     wrap.appendChild(b);
   };
   mk("전체 ("+WORDS.length+")", 0);
   for(const u of Object.keys(UNITS).map(Number)) mk(UNITS[u]+" ("+WORDS.filter(w=>w[3]===u).length+")", u);
+  paint();
 
   $("modeChips").querySelectorAll(".chip").forEach(b=>{
     b.onclick = ()=>{ mode = b.dataset.mode;
@@ -898,7 +908,7 @@ function finish(){
 buildChips(); refreshHome();
 
 $("startBtn").onclick = ()=>{
-  const cards = selUnit===0 ? WORDS : WORDS.filter(w=>w[3]===selUnit);
+  const cards = selUnits.size===0 ? WORDS : WORDS.filter(w=>selUnits.has(w[3]));
   startDeck(cards);
 };
 $("reviewBtn").onclick = ()=>{ const h = store.get("hard")||[]; if(h.length) startDeck(h); };
