@@ -45,6 +45,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .panel h2{margin:0;font-size:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:10px 14px;border-radius:999px;background:var(--soft);color:var(--fg);font-size:15px}
+.grp-label{width:100%;font-size:13px;color:var(--muted);font-weight:700;margin:6px 0 -2px}
+.chip.grp{border:1.5px dashed var(--accent)}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .start{margin-top:auto;background:var(--accent);color:var(--accent-ink);font-size:20px;
   padding:16px;border-radius:20px;font-family:var(--disp)}
@@ -109,6 +111,25 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .miss span{color:var(--accent)}
 .resbtns{display:flex;flex-direction:column;gap:10px}
 .ghost{background:var(--soft);color:var(--fg);padding:14px;border-radius:16px;font-size:17px}
+
+/* print sheet */
+#sheetBody{background:#fff;color:#111;border-radius:12px;padding:22px;font-family:var(--body)}
+#sheetBody h1{font-size:20px;margin:0 0 6px;font-family:var(--disp);font-weight:400}
+.sh-meta{font-size:12px;color:#555;margin:0 0 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sh-items{columns:2;column-gap:30px;font-size:14px}
+.sh-it{break-inside:avoid;margin:0 0 15px;display:flex;gap:8px;align-items:flex-end}
+.sh-it b{font-weight:600}
+.sh-line{flex:1;border-bottom:1.5px solid #999;min-width:60px;height:1.1em}
+.sh-key{page-break-before:always;margin-top:26px;font-size:12px;color:#333;line-height:2}
+.sh-key h2{font-size:14px;margin:0 0 6px}
+.sh-key span{margin-right:14px;white-space:nowrap}
+@media print{
+  .no-print, .screen:not(#sheetWrap){display:none!important}
+  body{background:#fff;max-width:none;padding:0}
+  #sheetWrap{padding:0}
+  #sheetBody{border-radius:0;padding:0}
+}
+@page{margin:14mm}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 
@@ -132,6 +153,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <p class="streak" id="streak"></p>
   <button class="start" id="startBtn">시작하기 ▶</button>
   <button class="ghost" id="reviewBtn" hidden>⭐ 어려웠던 단어만 다시 보기</button>
+  <button class="ghost" id="printBtn">🖨 단어 시험지 만들기</button>
 </section>
 
 <!-- STUDY -->
@@ -169,6 +191,40 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <button id="prevBtn">← 이전 카드</button>
     <button id="skipBtn">건너뛰기 →</button>
   </div>
+</section>
+
+<!-- PRINT SETUP -->
+<section id="psetup" class="screen" hidden>
+  <div class="top"><button class="home" id="pQuit">← 처음으로</button></div>
+  <h2 class="disp" style="margin:0;font-size:22px">🖨 단어 시험지 만들기</h2>
+  <div class="panel">
+    <h2>문제 유형</h2>
+    <div class="chips" id="pModeChips">
+      <button class="chip" data-m="e2k" aria-pressed="true">영어 → 뜻 쓰기</button>
+      <button class="chip" data-m="k2e" aria-pressed="false">뜻 → 영어 쓰기</button>
+      <button class="chip" data-m="mix" aria-pressed="false">반반 섞기</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>문제 수</h2>
+    <div class="chips" id="pCntChips">
+      <button class="chip" data-c="10" aria-pressed="false">10</button>
+      <button class="chip" data-c="20" aria-pressed="true">20</button>
+      <button class="chip" data-c="30" aria-pressed="false">30</button>
+      <button class="chip" data-c="0" aria-pressed="false">전체</button>
+    </div>
+  </div>
+  <p class="streak" id="pInfo"></p>
+  <button class="start" id="pMake">시험지 만들기</button>
+</section>
+
+<!-- SHEET -->
+<section id="sheetWrap" class="screen" hidden>
+  <div class="top no-print">
+    <button class="home" id="sBack">← 돌아가기</button>
+    <button class="home" id="sPrint" style="background:var(--accent);color:var(--accent-ink)">🖨 인쇄 / PDF 저장</button>
+  </div>
+  <div id="sheetBody"></div>
 </section>
 
 <!-- GAME -->
@@ -707,26 +763,50 @@ let mode = "en";
 let deck = [], idx = 0, misses = [], flipped = false;
 
 /* ---------- home ---------- */
+const GROUPS = [
+  ["📚 전래동화", [1,2,3,4,5,6,7,8,9,10,11]],
+  ["🏫 중학영어 1-1", [12,13,14,15,16,17,18,19]],
+];
 function buildChips(){
   const wrap = $("unitChips");
-  const paint = ()=>{ [...wrap.children].forEach(c=>{
-    const v = Number(c.dataset.val);
-    c.setAttribute("aria-pressed", String(v===0 ? selUnits.size===0 : selUnits.has(v)));
+  const allN = Object.keys(UNITS).length;
+  const paint = ()=>{ wrap.querySelectorAll(".chip").forEach(c=>{
+    if(c.dataset.grp !== undefined){
+      const us = GROUPS[Number(c.dataset.grp)][1];
+      c.setAttribute("aria-pressed", String(us.every(u=>selUnits.has(u))));
+    } else {
+      const v = Number(c.dataset.val);
+      c.setAttribute("aria-pressed", String(v===0 ? selUnits.size===0 : selUnits.has(v)));
+    }
   }); };
+  const after = ()=>{ if(selUnits.size===allN) selUnits.clear(); paint(); };
   const mk = (label, val)=>{
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = label; b.dataset.val = val;
     b.onclick = ()=>{
-      if(val===0) selUnits.clear();                       // 전체
-      else if(selUnits.has(val)) selUnits.delete(val);    // 다시 누르면 해제
-      else selUnits.add(val);                             // 여러 세트 동시 선택
-      if(selUnits.size===Object.keys(UNITS).length) selUnits.clear();
-      paint();
+      if(val===0) selUnits.clear();
+      else if(selUnits.has(val)) selUnits.delete(val);
+      else selUnits.add(val);
+      after();
     };
     wrap.appendChild(b);
   };
   mk("전체 ("+WORDS.length+")", 0);
-  for(const u of Object.keys(UNITS).map(Number)) mk(UNITS[u]+" ("+WORDS.filter(w=>w[3]===u).length+")", u);
+  GROUPS.forEach(([name, us], gi)=>{
+    const lab = document.createElement("div");
+    lab.className = "grp-label"; lab.textContent = name;
+    wrap.appendChild(lab);
+    const g = document.createElement("button");
+    g.className = "chip grp"; g.dataset.grp = gi;
+    g.textContent = name.replace(/^\S+ /,"")+" 전체 ("+WORDS.filter(w=>us.includes(w[3])).length+")";
+    g.onclick = ()=>{
+      const all = us.every(u=>selUnits.has(u));
+      us.forEach(u=> all ? selUnits.delete(u) : selUnits.add(u));
+      after();
+    };
+    wrap.appendChild(g);
+    for(const u of us) mk(UNITS[u]+" ("+WORDS.filter(w=>w[3]===u).length+")", u);
+  });
   paint();
 
   $("modeChips").querySelectorAll(".chip").forEach(b=>{
@@ -903,6 +983,52 @@ function finish(){
   store.set("hard", merged);
   refreshHome();
 }
+
+/* ---------- 프린트 시험지 ---------- */
+let pMode = "e2k", pCount = 20;
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function poolWords(){ return selUnits.size===0 ? WORDS : WORDS.filter(w=>selUnits.has(w[3])); }
+function buildSheet(items){
+  const t = new Date();
+  const ds = t.getFullYear()+". "+(t.getMonth()+1)+". "+t.getDate()+".";
+  const setNames = selUnits.size===0 ? "전체" : [...selUnits].map(u=>UNITS[u]).join(", ");
+  let q = "", key = "";
+  items.forEach((w,i)=>{
+    const dir = pMode==="mix" ? (i%2 ? "k2e" : "e2k") : pMode;
+    const prompt = dir==="e2k" ? w[0] : w[2];
+    const ans = dir==="e2k" ? w[2] : w[0];
+    q += `<div class="sh-it"><b>${i+1}. ${esc(prompt)}</b><span class="sh-line"></span></div>`;
+    key += `<span><b>${i+1}.</b> ${esc(ans)}</span>`;
+  });
+  $("sheetBody").innerHTML = `<h1>단어 시험지</h1>
+    <p class="sh-meta"><span>범위: ${esc(setNames)} · ${items.length}문제</span><span>이름: ____________&nbsp;&nbsp;날짜: ${ds}</span></p>
+    <div class="sh-items">${q}</div>
+    <div class="sh-key"><h2>✂ 정답 (잘라서 보관하세요)</h2>${key}</div>`;
+}
+$("printBtn").onclick = ()=>{
+  $("home").hidden = true; $("psetup").hidden = false;
+  $("pInfo").textContent = "홈에서 고른 세트의 단어 "+poolWords().length+"개에서 무작위로 출제됩니다";
+};
+$("pModeChips").querySelectorAll(".chip").forEach(b=>{
+  b.onclick = ()=>{ pMode = b.dataset.m;
+    $("pModeChips").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true"); };
+});
+$("pCntChips").querySelectorAll(".chip").forEach(b=>{
+  b.onclick = ()=>{ pCount = Number(b.dataset.c);
+    $("pCntChips").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true"); };
+});
+$("pMake").onclick = ()=>{
+  const pool = shuffle(poolWords().slice());
+  const items = pCount===0 ? pool : pool.slice(0, Math.min(pCount, pool.length));
+  if(!items.length) return;
+  buildSheet(items);
+  $("psetup").hidden = true; $("sheetWrap").hidden = false;
+};
+$("sPrint").onclick = ()=>{ try{ window.print() }catch(e){} };
+$("sBack").onclick = ()=>{ $("sheetWrap").hidden = true; $("psetup").hidden = false; };
+$("pQuit").onclick = ()=>{ $("psetup").hidden = true; $("home").hidden = false; refreshHome(); };
 
 /* ---------- events ---------- */
 buildChips(); refreshHome();
